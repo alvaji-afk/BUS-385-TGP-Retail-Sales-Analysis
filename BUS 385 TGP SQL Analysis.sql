@@ -299,3 +299,59 @@ SELECT
     MIN(data) AS earliest_date,
     MAX(data) AS latest_date
 FROM kaggle_sales;
+
+/* =========================================================
+   FINAL IMPLEMENTATION VERIFICATION
+   ========================================================= */
+
+/* Row counts for the analytical, fact, and dimension tables */
+SELECT 'kaggle_sales' AS table_name, COUNT(*) AS row_count
+FROM kaggle_sales
+
+UNION ALL
+
+SELECT 'FactSales', COUNT(*)
+FROM FactSales
+
+UNION ALL
+
+SELECT 'DimDate', COUNT(*)
+FROM DimDate
+
+UNION ALL
+
+SELECT 'DimProduct', COUNT(*)
+FROM DimProduct
+
+UNION ALL
+
+SELECT 'DimStore', COUNT(*)
+FROM DimStore
+
+UNION ALL
+
+SELECT 'DimPromotion', COUNT(*)
+FROM DimPromotion
+
+ORDER BY table_name;
+
+/* Kaggle sales totals and date coverage */
+SELECT
+    COUNT(*) AS total_rows,
+    SUM(venda) AS total_units_sold,
+    ROUND(SUM(venda * preco), 2) AS estimated_revenue_all_rows,
+    ROUND(
+        SUM(venda * preco) FILTER (WHERE preco > 0),
+        2
+    ) AS estimated_revenue_valid_prices,
+    MIN(data) AS minimum_sales_date,
+    MAX(data) AS maximum_sales_date
+FROM kaggle_sales;
+
+/* FactSales totals, if FactSales contains data */
+SELECT
+    COUNT(*) AS factsales_rows,
+    COALESCE(SUM(units_sold), 0) AS total_units_sold,
+    COALESCE(ROUND(SUM(revenue), 2), 0) AS total_revenue,
+    COALESCE(ROUND(AVG(revenue), 2), 0) AS average_revenue_per_row
+FROM FactSales;
