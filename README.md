@@ -67,6 +67,13 @@ Both the online and physical sales are standardized and integrated into the same
 
 ## Star Schema
 
+### Entity-Relationship Diagram
+
+The following diagram illustrates the five-table star schema
+implemented in PostgreSQL.
+
+![Five-table PostgreSQL star schema](BUS385_Star_Schema_ERD.png)
+
 The final warehouse contains five primary tables:
 
 ### DimDate
