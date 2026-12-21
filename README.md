@@ -322,14 +322,14 @@ Both approaches returned identical total-sales results for all seven product cat
 
 The JOIN execution plan reported:
 
-- Planning time: **0.256 ms**
-- Execution time: **10.253 ms**
+- Planning time: **1.842 ms**
+- Execution time: **23.318 ms**
 - Shared buffer hits: **545**
 
 The correlated subquery reported:
 
-- Planning time: **0.260 ms**
-- Execution time: **29.053 ms**
+- Planning time: **0.756 ms**
+- Execution time: **120.034 ms**
 - Shared buffer hits: **4,002**
 
 In this execution, the JOIN required substantially less execution time and fewer shared-buffer accesses than the correlated subquery.
@@ -343,8 +343,8 @@ Indexed execution:
 - Index scan
 - **3,682 rows matched**
 - **57 shared buffer hits**
-- Planning time: **0.179 ms**
-- Execution time: **0.523 ms**
+- Planning time: **0.196 ms**
+- Execution time: **1.050 ms**
 
 Forced sequential scan:
 
@@ -352,8 +352,8 @@ Forced sequential scan:
 - **3,682 rows matched**
 - **21,318 rows removed by the filter**
 - **358 shared buffer hits**
-- Planning time: **0.133 ms**
-- Execution time: **1.186 ms**
+- Planning time: **0.178 ms**
+- Execution time: **2.197 ms**
 
 For this execution, the indexed plan required less execution time and fewer shared-buffer accesses.
 
@@ -393,7 +393,7 @@ Forecasting itself was not implemented or evaluated as part of the completed Pos
 The repository includes:
 
 - `README.md` - Project overview, methodology, verified findings, limitations, and reproducibility documentation
-- `bus385_retail_final.sql` - Final PostgreSQL schema creation, staging, ETL, verification, analytical queries, and performance experiments
+- `BUS 385 Retail Final PostgreSQL Code.sql` - Final PostgreSQL schema creation, staging, ETL, verification, analytical queries, and performance experiments
 
 The source dataset should be obtained from the Kaggle source identified below unless a permitted copy is separately included in the repository.
 
@@ -404,7 +404,7 @@ Additional final-report and presentation materials may also be included as proje
 To reproduce the final project:
 
 1. Create a PostgreSQL database.
-2. Run the schema-creation portion of `bus385_retail_final.sql`.
+2. Run the schema-creation portion of `BUS 385 Retail Final PostgreSQL Code.sql`.
 3. Obtain the Retail Sales Forecast Dataset 2026 CSV from Kaggle.
 4. Import the CSV into `stg_retail_raw`.
 5. Verify that **25,000 rows** were imported.
