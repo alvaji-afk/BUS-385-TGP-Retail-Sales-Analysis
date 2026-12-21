@@ -1,4 +1,4 @@
-# BUS 385 TGP: Retail Sales Data Warehouse and PostgreSQL Analysis
+_# BUS 385 TGP: Retail Sales Data Warehouse and PostgreSQL Analysis
 
 PostgreSQL retail data warehouse, ETL implementation, SQL analysis, and query-performance testing using the Retail Sales Forecast Dataset 2026.
 
@@ -401,6 +401,10 @@ The repository includes:
 
 - `README.md` - Project overview, methodology, verified findings, limitations, and reproducibility documentation
 - `BUS 385 Retail Final PostgreSQL Code.sql` - Final PostgreSQL schema creation, staging, ETL, verification, analytical queries, and performance experiments
+- `BUS385_Star_Schema_ERD.png` - Contains the ERD image used in the final report
+- `BUS 385 - Final Written TGP Report Submission.pdf` - Final written project report
+- `retail_sales_forecast_dataset.csv` - The Kaggle 2026 dataset used in the project
+- `Evidence ` - Contains the images used in the appendices of the final report. Additionally contains AI check images to verify that AI use was limited during the creation of the project
 
 The source dataset should be obtained from the Kaggle source identified below unless a permitted copy is separately included in the repository.
 
@@ -450,3 +454,4 @@ Kaggle
 https://www.kaggle.com/datasets/tevecsystems/retail-sales-forecasting
 
 This dataset was used during an earlier stage of the project and is retained here as a reference to the project's development. It was not used to produce the final 25,000-transaction warehouse results reported in the completed implementation.
+_
