@@ -1,3 +1,4 @@
+
 /* ============================================================
    BUS 385 FINAL RETAIL DATA WAREHOUSE
    ============================================================ */
@@ -7,59 +8,59 @@ BEGIN;
 SET datestyle = 'ISO, MDY';
 
 /* ------------------------------------------------------------
-   Remove existing project tables if this script is rerun.
+   IMPORTANT DATABASE REMINDER  
+
+   All of the existing project tables are preserved.
+
+   This script does not automatically delete previously
+   imported Kaggle data or populated warehouse tables.
+
+   Database tables should only be removed manually when
+   intentionally rebuilding the entire warehouse.
    ------------------------------------------------------------ */
 
-DROP TABLE IF EXISTS FactSales CASCADE;
-DROP TABLE IF EXISTS DimPromotion CASCADE;
-DROP TABLE IF EXISTS DimStore CASCADE;
-DROP TABLE IF EXISTS DimProduct CASCADE;
-DROP TABLE IF EXISTS DimDate CASCADE;
-DROP TABLE IF EXISTS stg_online_sales CASCADE;
-DROP TABLE IF EXISTS stg_physical_sales CASCADE;
-DROP TABLE IF EXISTS stg_retail_raw CASCADE;
 
 
 /* ============================================================
    RAWR DATA INPUT - The Kaggle CSV is imported here before the ETL process
    ============================================================ */
 
-CREATE TABLE stg_retail_raw (
-    transaction_id          BIGINT,
-    transaction_date        DATE,
-    source_year             INTEGER,
-    source_month            INTEGER,
-    source_week             INTEGER,
-    source_day              INTEGER,
-    day_of_week             VARCHAR(15),
-    source_quarter          INTEGER,
-    store_id                VARCHAR(20),
-    store_type              VARCHAR(50),
-    region                  VARCHAR(50),
-    city                    VARCHAR(100),
-    product_id              VARCHAR(20),
-    product_category        VARCHAR(100),
-    product_subcategory     VARCHAR(100),
-    brand                   VARCHAR(100),
-    units_sold              INTEGER,
-    unit_price              NUMERIC(12,2),
-    discount_percent        NUMERIC(5,2),
-    promotion               VARCHAR(10),
-    holiday                 VARCHAR(10),
-    season                  VARCHAR(20),
-    inventory_level         INTEGER,
-    competitor_price        NUMERIC(12,2),
-    customer_footfall       INTEGER,
-    marketing_spend         NUMERIC(14,2),
-    weather_condition       VARCHAR(50),
-    economic_index          NUMERIC(10,2),
-    online_orders           INTEGER,
-    returns                 INTEGER,
-    customer_satisfaction   NUMERIC(4,2),
-    shipping_time           INTEGER,
-    supplier_rating         NUMERIC(4,2),
-    sales_amount            NUMERIC(14,2),
-    demand_level            VARCHAR(20)
+CREATE TABLE IF NOT EXISTS stg_retail_raw (
+    transaction_id BIGINT,
+    transaction_date DATE,
+    source_year INTEGER,
+    source_month INTEGER,
+    source_week INTEGER,
+    source_day INTEGER,
+    day_of_week VARCHAR(15),
+    source_quarter INTEGER,
+    store_id VARCHAR(20),
+    store_type VARCHAR(50),
+    region VARCHAR(50),
+    city VARCHAR(100),
+    product_id VARCHAR(20),
+    product_category VARCHAR(100),
+    product_subcategory VARCHAR(100),
+    brand VARCHAR(100),
+    units_sold INTEGER,
+    unit_price NUMERIC(12,2),
+    discount_percent NUMERIC(5,2),
+    promotion VARCHAR(10),
+    holiday VARCHAR(10),
+    season VARCHAR(20),
+    inventory_level INTEGER,
+    competitor_price NUMERIC(12,2),
+    customer_footfall INTEGER,
+    marketing_spend NUMERIC(14,2),
+    weather_condition VARCHAR(50),
+    economic_index NUMERIC(10,2),
+    online_orders INTEGER,
+    returns INTEGER,
+    customer_satisfaction NUMERIC(4,2),
+    shipping_time INTEGER,
+    supplier_rating NUMERIC(4,2),
+    sales_amount NUMERIC(14,2),
+    demand_level VARCHAR(20)
 );
 
 
@@ -69,20 +70,20 @@ CREATE TABLE stg_retail_raw (
    Stores date information. Holiday data is stored with each sales transaction.
    ============================================================ */
 
-CREATE TABLE DimDate (
-    date_key        INTEGER PRIMARY KEY,
-    full_date       DATE NOT NULL UNIQUE,
-    day_number      INTEGER NOT NULL
+CREATE TABLE IF NOT EXISTS DimDate (
+    date_key INTEGER PRIMARY KEY,
+    full_date DATE NOT NULL UNIQUE,
+    day_number INTEGER NOT NULL
                     CHECK (day_number BETWEEN 1 AND 31),
-    week_number     INTEGER NOT NULL
+    week_number INTEGER NOT NULL
                     CHECK (week_number BETWEEN 1 AND 53),
-    month_number    INTEGER NOT NULL
+    month_number INTEGER NOT NULL
                     CHECK (month_number BETWEEN 1 AND 12),
-    quarter_number  INTEGER NOT NULL
+    quarter_number INTEGER NOT NULL
                     CHECK (quarter_number BETWEEN 1 AND 4),
-    year_number     INTEGER NOT NULL,
-    day_of_week     VARCHAR(15) NOT NULL,
-    season          VARCHAR(20) NOT NULL
+    year_number INTEGER NOT NULL,
+    day_of_week VARCHAR(15) NOT NULL,
+    season VARCHAR(20) NOT NULL
 );
 
 
@@ -95,13 +96,13 @@ CREATE TABLE DimDate (
    Product_ID + Category + Subcategory + Brand
    ============================================================ */
 
-CREATE TABLE DimProduct (
-    product_key         INTEGER GENERATED ALWAYS AS IDENTITY
+CREATE TABLE IF NOT EXISTS DimProduct (
+    product_key INTEGER GENERATED ALWAYS AS IDENTITY
                         PRIMARY KEY,
-    source_product_id   VARCHAR(20) NOT NULL,
-    product_category    VARCHAR(100) NOT NULL,
+    source_product_id VARCHAR(20) NOT NULL,
+    product_category VARCHAR(100) NOT NULL,
     product_subcategory VARCHAR(100) NOT NULL,
-    brand               VARCHAR(100) NOT NULL,
+    brand VARCHAR(100) NOT NULL,
 
     CONSTRAINT uq_dimproduct_description
         UNIQUE (
@@ -122,13 +123,13 @@ CREATE TABLE DimProduct (
    Store_ID + Store_Type + Region + City
    ============================================================ */
 
-CREATE TABLE DimStore (
-    store_key       INTEGER GENERATED ALWAYS AS IDENTITY
+CREATE TABLE IF NOT EXISTS DimStore (
+    store_key INTEGER GENERATED ALWAYS AS IDENTITY
                     PRIMARY KEY,
     source_store_id VARCHAR(20) NOT NULL,
-    store_type      VARCHAR(50) NOT NULL,
-    region          VARCHAR(50) NOT NULL,
-    city            VARCHAR(100) NOT NULL,
+    store_type VARCHAR(50) NOT NULL,
+    region VARCHAR(50) NOT NULL,
+    city VARCHAR(100) NOT NULL,
 
     CONSTRAINT uq_dimstore_description
         UNIQUE (
@@ -146,11 +147,11 @@ CREATE TABLE DimStore (
    Stores each unique promotion and discount combination.
    ============================================================ */
 
-CREATE TABLE DimPromotion (
-    promotion_key     INTEGER GENERATED ALWAYS AS IDENTITY
+CREATE TABLE IF NOT EXISTS DimPromotion (
+    promotion_key INTEGER GENERATED ALWAYS AS IDENTITY
                       PRIMARY KEY,
-    promotional_flag  BOOLEAN NOT NULL,
-    discount_percent  NUMERIC(5,2) NOT NULL
+    promotional_flag BOOLEAN NOT NULL,
+    discount_percent NUMERIC(5,2) NOT NULL
                       CHECK (
                           discount_percent >= 0
                           AND discount_percent <= 100
@@ -170,13 +171,13 @@ CREATE TABLE DimPromotion (
    Each row represents one sales transaction. Holiday information is stored with each transaction.
    ============================================================ */
 
-CREATE TABLE FactSales (
-    sales_key             BIGINT GENERATED ALWAYS AS IDENTITY
+CREATE TABLE IF NOT EXISTS FactSales (
+    sales_key BIGINT GENERATED ALWAYS AS IDENTITY
                           PRIMARY KEY,
 
     source_transaction_id BIGINT NOT NULL UNIQUE,
 
-    source_system         VARCHAR(30) NOT NULL
+    source_system VARCHAR(30) NOT NULL
                           CHECK (
                               source_system IN (
                                   'KAGGLE_ONLINE',
@@ -184,37 +185,37 @@ CREATE TABLE FactSales (
                               )
                           ),
 
-    date_key              INTEGER NOT NULL
+    date_key INTEGER NOT NULL
                           REFERENCES DimDate(date_key),
 
-    product_key           INTEGER NOT NULL
+    product_key INTEGER NOT NULL
                           REFERENCES DimProduct(product_key),
 
-    store_key             INTEGER NOT NULL
+    store_key INTEGER NOT NULL
                           REFERENCES DimStore(store_key),
 
-    promotion_key         INTEGER NOT NULL
+    promotion_key INTEGER NOT NULL
                           REFERENCES DimPromotion(promotion_key),
 
-    units_sold            INTEGER NOT NULL
+    units_sold INTEGER NOT NULL
                           CHECK (units_sold >= 0),
 
-    unit_price            NUMERIC(12,2) NOT NULL
+    unit_price NUMERIC(12,2) NOT NULL
                           CHECK (unit_price >= 0),
 
-    sales_amount          NUMERIC(14,2) NOT NULL
+    sales_amount NUMERIC(14,2) NOT NULL
                           CHECK (sales_amount >= 0),
 
-    inventory_level       INTEGER NOT NULL
+    inventory_level INTEGER NOT NULL
                           CHECK (inventory_level >= 0),
 
-    returns               INTEGER NOT NULL
+    returns INTEGER NOT NULL
                           CHECK (returns >= 0),
 
-    online_orders         INTEGER NOT NULL
+    online_orders INTEGER NOT NULL
                           CHECK (online_orders >= 0),
 
-    holiday_flag          BOOLEAN NOT NULL
+    holiday_flag BOOLEAN NOT NULL
 );
 
 
@@ -222,25 +223,25 @@ CREATE TABLE FactSales (
    Indexes supporting dimension joins and analytical queries
    ------------------------------------------------------------ */
 
-CREATE INDEX idx_dimproduct_source_id
+CREATE INDEX IF NOT EXISTS idx_dimproduct_source_id
     ON DimProduct(source_product_id);
 
-CREATE INDEX idx_dimstore_source_id
+CREATE INDEX IF NOT EXISTS idx_dimstore_source_id
     ON DimStore(source_store_id);
 
-CREATE INDEX idx_factsales_date_key
+CREATE INDEX IF NOT EXISTS idx_factsales_date_key
     ON FactSales(date_key);
 
-CREATE INDEX idx_factsales_product_key
+CREATE INDEX IF NOT EXISTS idx_factsales_product_key
     ON FactSales(product_key);
 
-CREATE INDEX idx_factsales_store_key
+CREATE INDEX IF NOT EXISTS idx_factsales_store_key
     ON FactSales(store_key);
 
-CREATE INDEX idx_factsales_promotion_key
+CREATE INDEX IF NOT EXISTS idx_factsales_promotion_key
     ON FactSales(promotion_key);
 
-CREATE INDEX idx_factsales_source_system
+CREATE INDEX IF NOT EXISTS idx_factsales_source_system
     ON FactSales(source_system);
 
 COMMIT;
@@ -260,9 +261,9 @@ BEGIN;
 
 DO $$
 DECLARE
-    total_rows       BIGINT;
-    unique_ids       BIGINT;
-    invalid_rows     BIGINT;
+    total_rows BIGINT;
+    unique_ids BIGINT;
+    invalid_rows BIGINT;
 BEGIN
     SELECT
         COUNT(*),
@@ -368,7 +369,8 @@ SELECT DISTINCT
     source_year,
     day_of_week,
     season
-FROM stg_retail_raw;
+FROM stg_retail_raw
+ON CONFLICT (date_key) DO NOTHING;
 
 
 /* ============================================================
@@ -387,8 +389,9 @@ SELECT DISTINCT
     product_category,
     product_subcategory,
     brand
-FROM stg_retail_raw;
-
+FROM stg_retail_raw
+ON CONFLICT ON CONSTRAINT uq_dimproduct_description
+DO NOTHING;
 
 /* ============================================================
    LOAD DIMSTORE
@@ -406,8 +409,9 @@ SELECT DISTINCT
     store_type,
     region,
     city
-FROM stg_retail_raw;
-
+FROM stg_retail_raw
+ON CONFLICT ON CONSTRAINT uq_dimstore_description
+DO NOTHING;
 
 /* ============================================================
    LOAD DIMPROMOTION
@@ -420,11 +424,12 @@ INSERT INTO DimPromotion (
 SELECT DISTINCT
     CASE
         WHEN UPPER(TRIM(promotion)) = 'YES' THEN TRUE
-        WHEN UPPER(TRIM(promotion)) = 'NO'  THEN FALSE
+        WHEN UPPER(TRIM(promotion)) = 'NO' THEN FALSE
     END,
     discount_percent
-FROM stg_retail_raw;
-
+FROM stg_retail_raw
+ON CONFLICT ON CONSTRAINT uq_dimpromotion_description
+DO NOTHING;
 
 /* ============================================================
    LOAD FACTSALES
@@ -479,7 +484,7 @@ SELECT
 
     CASE
         WHEN UPPER(TRIM(source.holiday)) = 'YES' THEN TRUE
-        WHEN UPPER(TRIM(source.holiday)) = 'NO'  THEN FALSE
+        WHEN UPPER(TRIM(source.holiday)) = 'NO' THEN FALSE
     END
 
 FROM combined_sources AS source
@@ -511,164 +516,14 @@ INNER JOIN DimPromotion AS promotion_dimension
     ON promotion_dimension.promotional_flag =
        CASE
            WHEN UPPER(TRIM(source.promotion)) = 'YES' THEN TRUE
-           WHEN UPPER(TRIM(source.promotion)) = 'NO'  THEN FALSE
+           WHEN UPPER(TRIM(source.promotion)) = 'NO' THEN FALSE
        END
    AND promotion_dimension.discount_percent =
-           source.discount_percent;
+           source.discount_percent
+
+ON CONFLICT (source_transaction_id) DO NOTHING;
 
 COMMIT;
-
-
-/* ============================================================
-   8. VERIFICATION
-   ============================================================ */
-
-
-/* A. Raw vs. source split vs. FactSales */
-
-SELECT
-    (SELECT COUNT(*) FROM stg_retail_raw)
-        AS raw_rows,
-    (SELECT COUNT(*) FROM stg_online_sales)
-        AS online_rows,
-    (SELECT COUNT(*) FROM stg_physical_sales)
-        AS physical_rows,
-    (SELECT COUNT(*) FROM FactSales)
-        AS fact_rows;
-
-
-/* Row counts for all five warehouse tables */
-
-SELECT 'DimDate' AS table_name, COUNT(*) AS row_count
-FROM DimDate
-
-UNION ALL
-
-SELECT 'DimProduct', COUNT(*)
-FROM DimProduct
-
-UNION ALL
-
-SELECT 'DimStore', COUNT(*)
-FROM DimStore
-
-UNION ALL
-
-SELECT 'DimPromotion', COUNT(*)
-FROM DimPromotion
-
-UNION ALL
-
-SELECT 'FactSales', COUNT(*)
-FROM FactSales
-
-ORDER BY table_name;
-
-
-/* Looking for source transactions missing from FactSales */
-
-SELECT
-    raw.transaction_id AS missing_transaction_id
-FROM stg_retail_raw AS raw
-
-LEFT JOIN FactSales AS fact
-    ON fact.source_transaction_id = raw.transaction_id
-
-WHERE fact.source_transaction_id IS NULL;
-
-
-/* Check that FactSales records match the dimension tables */
-
-SELECT COUNT(*) AS orphaned_fact_rows
-FROM FactSales AS fact
-
-LEFT JOIN DimDate AS date_dimension
-    ON date_dimension.date_key = fact.date_key
-
-LEFT JOIN DimProduct AS product_dimension
-    ON product_dimension.product_key = fact.product_key
-
-LEFT JOIN DimStore AS store_dimension
-    ON store_dimension.store_key = fact.store_key
-
-LEFT JOIN DimPromotion AS promotion_dimension
-    ON promotion_dimension.promotion_key =
-       fact.promotion_key
-
-WHERE date_dimension.date_key IS NULL
-   OR product_dimension.product_key IS NULL
-   OR store_dimension.store_key IS NULL
-   OR promotion_dimension.promotion_key IS NULL;
-
-
-/* Checking transaction uniqueness */
-
-SELECT
-    COUNT(*) AS fact_rows,
-    COUNT(DISTINCT source_transaction_id)
-        AS unique_source_transactions
-FROM FactSales;
-
-
-/* Verify online vs. physical source split */
-
-SELECT
-    source_system,
-    COUNT(*) AS transaction_count,
-    SUM(units_sold) AS total_units_sold,
-    ROUND(SUM(sales_amount), 2) AS total_sales
-FROM FactSales
-GROUP BY source_system
-ORDER BY source_system;
-
-
-/* G. Preview the finished star schema */
-
-SELECT
-    fact.source_transaction_id,
-    fact.source_system,
-    date_dimension.full_date,
-
-    product_dimension.source_product_id,
-    product_dimension.product_category,
-    product_dimension.product_subcategory,
-    product_dimension.brand,
-
-    store_dimension.source_store_id,
-    store_dimension.store_type,
-    store_dimension.region,
-    store_dimension.city,
-
-    promotion_dimension.promotional_flag,
-    promotion_dimension.discount_percent,
-
-    fact.units_sold,
-    fact.unit_price,
-    fact.sales_amount,
-    fact.inventory_level,
-    fact.returns,
-    fact.holiday_flag
-
-FROM FactSales AS fact
-
-INNER JOIN DimDate AS date_dimension
-    ON date_dimension.date_key = fact.date_key
-
-INNER JOIN DimProduct AS product_dimension
-    ON product_dimension.product_key = fact.product_key
-
-INNER JOIN DimStore AS store_dimension
-    ON store_dimension.store_key = fact.store_key
-
-INNER JOIN DimPromotion AS promotion_dimension
-    ON promotion_dimension.promotion_key =
-       fact.promotion_key
-
-ORDER BY
-    date_dimension.full_date,
-    fact.source_transaction_id
-
-LIMIT 25;
 
 /* ============================================================
    FINAL STAR SCHEMA VERIFICATION QUERIES
@@ -921,9 +776,8 @@ LIMIT 25;
    One row represents one original retail transaction.
    ============================================================ */
 
-
 /* ------------------------------------------------------------
-   1.  OVERALL SALES SUMMARY
+   1. OVERALL SALES SUMMARY
 
    Establishes the main dataset totals, including transactions,
    units sold, sales, average transaction value, returns, and the
@@ -943,7 +797,6 @@ FROM FactSales AS fact
 
 INNER JOIN DimDate AS date_dimension
     ON date_dimension.date_key = fact.date_key;
-
 
 /* ------------------------------------------------------------
    2. ONLINE VS. PHYSICAL PERFORMANCE
@@ -973,7 +826,6 @@ FROM FactSales AS fact
 GROUP BY fact.source_system
 
 ORDER BY total_sales DESC;
-
 
 /* ------------------------------------------------------------
    3. ANNUAL SALES PERFORMANCE
@@ -1081,7 +933,6 @@ INNER JOIN DimProduct AS product_dimension
 GROUP BY product_dimension.product_category
 
 ORDER BY total_sales DESC;
-
 
 /* ------------------------------------------------------------
    7. TOP 10 PRODUCT SUBCATEGORIES
@@ -1235,7 +1086,6 @@ ORDER BY
     promotion_dimension.promotional_flag,
     promotion_dimension.discount_percent;
 
-
 /* ------------------------------------------------------------
    13. PROMOTED VS. NON-PROMOTED TRANSACTIONS
 
@@ -1264,6 +1114,7 @@ INNER JOIN DimPromotion AS promotion_dimension
 GROUP BY promotion_dimension.promotional_flag
 
 ORDER BY total_sales DESC;
+
 /* ------------------------------------------------------------
    14. HOLIDAY VS. NON-HOLIDAY PERFORMANCE
 
@@ -1632,6 +1483,8 @@ WHERE source_system = 'KAGGLE_ONLINE'
 
 GROUP BY source_system;
 
+ROLLBACK;
+
 /* ------------------------------------------------------------
    END OF EXPERIMENT 2B
    ------------------------------------------------------------ 
@@ -1645,4 +1498,72 @@ GROUP BY source_system;
    read-only EXPLAIN ANALYZE test.
    ------------------------------------------------------------ */
 
-ROLLBACK;
+
+
+/* LIVE DEMO 1: Verify final warehouse table counts */
+
+SELECT 'DimDate' AS table_name, COUNT(*) AS row_count
+FROM DimDate
+
+UNION ALL
+
+SELECT 'DimProduct', COUNT(*)
+FROM DimProduct
+
+UNION ALL
+
+SELECT 'DimStore', COUNT(*)
+FROM DimStore
+
+UNION ALL
+
+SELECT 'DimPromotion', COUNT(*)
+FROM DimPromotion
+
+UNION ALL
+
+SELECT 'FactSales', COUNT(*)
+FROM FactSales
+
+ORDER BY table_name;
+
+/* LIVE DEMO 2: Join the completed star schema */
+
+SELECT
+    fact.source_transaction_id,
+    fact.source_system,
+    d.full_date,
+    p.product_category,
+    p.product_subcategory,
+    s.store_type,
+    s.region,
+    pr.promotional_flag,
+    pr.discount_percent,
+    fact.units_sold,
+    fact.sales_amount
+FROM FactSales AS fact
+INNER JOIN DimDate AS d
+    ON d.date_key = fact.date_key
+INNER JOIN DimProduct AS p
+    ON p.product_key = fact.product_key
+INNER JOIN DimStore AS s
+    ON s.store_key = fact.store_key
+INNER JOIN DimPromotion AS pr
+    ON pr.promotion_key = fact.promotion_key
+ORDER BY d.full_date, fact.source_transaction_id
+LIMIT 10;
+
+/* LIVE DEMO 3: Sales performance by product category */
+
+SELECT
+    p.product_category,
+    COUNT(*) AS transaction_count,
+    SUM(f.units_sold) AS total_units_sold,
+    ROUND(SUM(f.sales_amount), 2) AS total_sales
+FROM FactSales AS f
+INNER JOIN DimProduct AS p
+    ON p.product_key = f.product_key
+GROUP BY p.product_category
+ORDER BY total_sales DESC;
+
+/* END OF CODE */
